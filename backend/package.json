@@ -24,12 +24,10 @@
     "dotenv": "^17.2.2",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mailtrap": "^4.2.0",
     "mongoose": "^8.18.1",
     "multer": "^2.0.2",
     "node-cron": "^4.2.1",
     "node-fetch": "^3.3.2",
-    "nodemailer": "^6.10.1",
     "razorpay": "^2.9.6",
     "resend": "^6.1.3"
   },

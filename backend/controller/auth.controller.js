@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import { generateToken } from "../config/util.js";
-import nodemailer from "nodemailer";
 import crypto from "crypto";
 import { otpEmailTemplate } from "../emailTemplete/otpTemplete.js";
 import {sendMail} from "../config/mail.js"
