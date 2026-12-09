@@ -35,7 +35,7 @@ const MyTrip = () => {
     <>
       <NavBar page="explore" />
       <main id="main" className="pb-8">
-        <PageHead kicker="Your timetable" title="My trips" count={saved.length}>
+        <PageHead kicker="Saved plans" title="My trips" count={saved.length}>
           <SearchInput id="trip-search" label="Search trips by destination" placeholder="Search destinations" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
           <ButtonLink to="/">Plan a new trip</ButtonLink>
         </PageHead>

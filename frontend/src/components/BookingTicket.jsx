@@ -21,7 +21,7 @@ const BookingTicket = ({ booking, notch = "var(--color-ground)" }) => {
       </header>
       {event && (
         <div className="grid grid-cols-[5rem_1fr] gap-4 items-center px-5 pb-4">
-          {event.eventImage && <img src={event.eventImage} alt="" className="h-14 w-full object-cover rounded-[2px]" />}
+          {event.eventImage && <img src={event.eventImage} alt="" className="h-14 w-full object-cover rounded-2xl" />}
           <div className="min-w-0">
             <p className="display text-3xl truncate">{event.eventName}</p>
             <p className="label !text-[12px] truncate">

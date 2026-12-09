@@ -93,7 +93,7 @@ export const SearchInput = ({ id, label, ...props }) => (
     <input
       id={id}
       type="search"
-      className="w-full min-h-12 pl-3 pr-3 bg-paper border-2 border-ink rounded-[2px] outline-none focus:shadow-[0_0_0_3px_var(--color-signal)]"
+      className="w-full min-h-12 pl-3 pr-3 bg-paper border-2 border-ink rounded-2xl outline-none focus:shadow-[0_0_0_3px_var(--color-signal)]"
       {...props}
     />
   </div>

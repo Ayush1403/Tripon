@@ -1,14 +1,12 @@
 import React, { useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import NavBar from "../components/NavBar.jsx";
-import SplitFlap from "../components/SplitFlap.jsx";
 import { EventBoard, isPast, occupancy } from "../components/OrganiserTable.jsx";
 import { ButtonLink, FigureStrip, Loading, fmtDate, rupees } from "../components/ui.jsx";
 import { eventState } from "../store/eventStore.js";
 import { authState } from "../store/authStore.js";
 import Foot from "./Foot.jsx";
 
-const IDLE = ["ON SALE", "BOARDING", "HOUSEFULL", "TONIGHT"];
 
 const OrganiserDashboard = () => {
   const { getEvent, events, isEventLoading, error } = eventState();
@@ -43,34 +41,24 @@ const OrganiserDashboard = () => {
     <>
       <NavBar page="home" />
       <main id="main">
-        <section className="on-board bg-board text-paper pt-28 md:pt-32 pb-16 md:pb-24">
+        <section className="on-board relative isolate text-ground pt-36 md:pt-44 pb-16 md:pb-24">
+          <img src="/images/stock/holi-yellow.jpg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" fetchPriority="high" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(34,60,54,.92)_0%,rgba(34,60,54,.7)_55%,rgba(34,60,54,.45)_100%)]" />
           <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-10 items-end">
             <div className="lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-6">
-                <span className="plate">Control room</span>
-                <span className="label">{stamp}</span>
-                <span className="label">{upcoming.length} on the board</span>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6">
+                <span className="plate">Organiser dashboard</span>
+                <span className="label !text-ground/80">{stamp}</span>
+                <span className="label !text-ground/80">{upcoming.length} upcoming</span>
               </div>
 
-              <SplitFlap
-                word={next?.place?.toUpperCase()}
-                idleWords={IDLE}
-                cells={9}
-                label="Next event city"
-                className="[--flap-w:clamp(28px,8.4vw,74px)] [--flap-gap:clamp(3px,0.7vw,7px)]"
-              />
-
-              <div className="mt-4 grid grid-cols-3 max-w-[40rem] border-t border-[#2a2c31] pt-3">
-                <span className="label">Next up</span>
-                <span className="label col-span-2 text-signal! truncate">
-                  {next ? `${next.eventName} · ${fmtDate(next.eventDate)}` : "Nothing scheduled"}
-                </span>
-              </div>
-
-              <h1 className="display mt-12 md:mt-16 text-[clamp(3rem,7.2vw,6.6rem)] max-w-[12ch]">
-                {firstName ? `${firstName}, fill` : "Fill"} every seat on the board.
+              <h1 className="display text-[clamp(3rem,7.2vw,6.6rem)] max-w-[13ch] [text-shadow:0_4px_30px_rgba(0,0,0,.3)]">
+                {firstName ? `${firstName}, fill` : "Fill"} <span className="hl">every seat</span>
               </h1>
-              <p className="mt-6 max-w-[34rem] text-lg text-[#cfcdc5]">
+              <p className="mt-4 label !text-ground/90">
+                Next up: {next ? `${next.eventName} in ${next.place}, ${fmtDate(next.eventDate)}` : "nothing scheduled yet"}
+              </p>
+              <p className="mt-6 max-w-[34rem] text-lg text-[#dbe4d6]">
                 Publish an event and travellers planning a trip to that city see it on their itinerary. Seats count down here as
                 tickets sell.
               </p>
@@ -86,9 +74,9 @@ const OrganiserDashboard = () => {
 
             {next && (
               <aside aria-label="Next event" className="lg:col-span-5 lg:col-start-8">
-                <div className="ticket" style={{ "--notch-bg": "var(--color-board)" }}>
+                <div className="ticket" style={{ "--notch-bg": "transparent" }}>
                   <div className="flex items-center justify-between px-6 pt-5 pb-4">
-                    <p className="label !text-ink">Next departure</p>
+                    <p className="label !text-ink">Next event</p>
                     <p className="label">{fmtDate(next.eventDate)}</p>
                   </div>
                   <div className="ticket__perf">
@@ -158,7 +146,7 @@ const OrganiserDashboard = () => {
             <EventBoard events={list.slice(0, 5)} />
           ) : (
             <div className="border-y-2 border-ink py-12 grid md:grid-cols-2 gap-6 items-center">
-              <p className="display text-4xl md:text-5xl text-muted">The board is empty</p>
+              <p className="display text-4xl md:text-5xl text-muted">No events yet</p>
               <div>
                 <p className="text-muted max-w-sm mb-6">Post your first event. It shows up for every traveller planning a trip to that city.</p>
                 <ButtonLink to="/eventcreate">Post a new event</ButtonLink>

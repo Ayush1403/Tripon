@@ -61,7 +61,7 @@ const EventCreation = () => {
     <>
       <NavBar page="organise" />
       <main id="main" className="pb-8">
-        <PageHead kicker="Platform notice" title="New event" />
+        <PageHead kicker="List something fun" title="New event" />
 
         <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-10 items-start">
           <form onSubmit={handleSubmit} className="lg:col-span-7 ticket" style={{ "--notch-bg": "var(--color-ground)" }} noValidate={false}>
@@ -75,7 +75,7 @@ const EventCreation = () => {
                 <p className="field__label mb-3">Cover image</p>
                 <label
                   htmlFor="image"
-                  className="group relative grid place-items-center aspect-[16/7] overflow-hidden border-2 border-dashed border-line hover:border-ink focus-within:border-ink cursor-pointer rounded-[2px] bg-ground"
+                  className="group relative grid place-items-center aspect-[16/7] overflow-hidden border-2 border-dashed border-line hover:border-ink focus-within:border-ink cursor-pointer rounded-2xl bg-ground"
                 >
                   {imagePreview ? (
                     <>

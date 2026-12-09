@@ -31,12 +31,12 @@ const Login = () => {
 
   return (
     <AuthLayout
-      word="WELCOME"
-      kicker="Arrivals"
+      word="Hello again"
+      kicker="Welcome back"
       title="Log in"
       intro="Pick up where you left off: your trips, your tickets, your events."
       aside={
-        <p className="text-[#cfcdc5] max-w-sm">
+        <p className="text-[#dbe4d6] max-w-sm">
           Organisers use the same login. Your dashboard opens automatically.
         </p>
       }

@@ -34,7 +34,7 @@ const AllEvents = () => {
     <>
       <NavBar page="organise" />
       <main id="main" className="pb-8">
-        <PageHead kicker="Your timetable" title="My events" count={list.length}>
+        <PageHead kicker="Everything you run" title="My events" count={list.length}>
           <SearchInput
             id="event-search"
             label="Search by event, organiser or place"

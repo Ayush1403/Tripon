@@ -9,17 +9,17 @@ const SignUpOrganiser = () => {
 
   return (
     <AuthLayout
-      word={sent ? "CHECK MAIL" : "ORGANISER"}
-      kicker="Platform for organisers"
+      word={sent ? "Check your mail" : "Fill every seat"}
+      kicker="For organisers"
       title={sent ? "Check your email" : "Sell your event"}
       intro={sent ? null : "List an event, set the seats and the price, and see every ticket as it sells."}
       aside={
         <dl className="grid grid-cols-2 gap-6 max-w-sm">
-          <div className="border-t border-[#2a2c31] pt-3">
+          <div className="border-t border-ground/30 pt-3">
             <dt className="label">Payments</dt>
             <dd className="mt-1">Razorpay checkout</dd>
           </div>
-          <div className="border-t border-[#2a2c31] pt-3">
+          <div className="border-t border-ground/30 pt-3">
             <dt className="label">Shown to</dt>
             <dd className="mt-1">Travellers planning that city</dd>
           </div>

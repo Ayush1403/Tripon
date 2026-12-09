@@ -4,10 +4,30 @@ import { fmtDate, rupees } from "./ui";
 
 export const tripDays = (item) => item?.plan?.data?.days?.length ?? item?.days ?? null;
 
+/** A saved trip as a photo card: cover, destination, days and dates. The whole card is one button. */
+export const TripCard = ({ trip, onOpen }) => {
+  const days = tripDays(trip);
+  return (
+    <button type="button" onClick={() => onOpen(trip)} className="group block w-full text-left">
+      <span className="photo block aspect-[4/5] bg-board-2 relative">
+        {trip?.plan?.data?.coverImage && <img src={trip.plan.data.coverImage} alt="" loading="lazy" />}
+        <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
+        {days && <span className="plate absolute left-4 top-4">{days} days</span>}
+        <span className="absolute inset-x-5 bottom-5 text-ground">
+          <span className="display block text-4xl md:text-5xl leading-[0.9] transition-colors group-hover:text-signal">{trip.destination}</span>
+          <span className="mono block text-sm mt-2 opacity-90">
+            {trip.startDate ? `${fmtDate(trip.startDate)} → ${fmtDate(trip.endDate)}` : ""}
+          </span>
+        </span>
+      </span>
+    </button>
+  );
+};
+
 /** Trips listed like departures: No. | Destination | Days | Dates | arrow. Whole row is one button. */
 export const TripTable = ({ trips, onOpen, dark = false }) => (
   <div role="table" aria-label="Trips" className="w-full">
-    <div role="row" className={`hidden md:grid grid-cols-[4rem_1fr_6rem_14rem_3rem] gap-4 pb-3 border-b-2 ${dark ? "border-[#2a2c31]" : "border-ink"}`}>
+    <div role="row" className={`hidden md:grid grid-cols-[4rem_1fr_6rem_14rem_3rem] gap-4 pb-3 border-b-2 ${dark ? "border-[#3e5d55]" : "border-ink"}`}>
       {["No.", "Destination", "Days", "Dates", ""].map((h) => (
         <span role="columnheader" key={h} className="label">
           {h}
@@ -22,7 +42,7 @@ export const TripTable = ({ trips, onOpen, dark = false }) => (
             type="button"
             onClick={() => onOpen(item)}
             className={`row-link w-full text-left grid grid-cols-[3rem_1fr_auto] md:grid-cols-[4rem_1fr_6rem_14rem_3rem] items-center gap-4 py-5 border-b ${
-              dark ? "border-[#2a2c31] hover:text-ink" : "border-line"
+              dark ? "border-[#3e5d55] hover:text-ink" : "border-line"
             }`}
           >
             <span role="cell" className="mono text-sm">
@@ -30,7 +50,7 @@ export const TripTable = ({ trips, onOpen, dark = false }) => (
             </span>
             <span role="cell" className="flex items-center gap-4 min-w-0">
               {item?.plan?.data?.coverImage && (
-                <img src={item.plan.data.coverImage} alt="" loading="lazy" className="hidden sm:block h-12 w-16 object-cover rounded-[2px] shrink-0" />
+                <img src={item.plan.data.coverImage} alt="" loading="lazy" className="hidden sm:block h-12 w-16 object-cover rounded-2xl shrink-0" />
               )}
               <span className="display text-3xl md:text-4xl truncate">{item.destination}</span>
             </span>

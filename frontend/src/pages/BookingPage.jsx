@@ -119,7 +119,7 @@ const BookingPage = () => {
 
             <fieldset className="mt-2">
               <legend className="field__label mb-3">Seats</legend>
-              <div className="flex items-center gap-0 border-2 border-ink w-fit rounded-[2px]">
+              <div className="flex items-center gap-0 border-2 border-ink w-fit rounded-2xl">
                 <button type="button" onClick={() => setSeats(formData.seatsNeeded - 1)} className="h-14 w-14 text-2xl hover:bg-signal" aria-label="One seat fewer">
                   −
                 </button>

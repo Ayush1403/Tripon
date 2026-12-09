@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { authState } from "../store/authStore";
 import { Flip } from "./ui";
+import Logo from "./Logo";
 
 const userLinks = [
   { label: "Plan", to: "/" },
@@ -16,16 +17,17 @@ const organiserLinks = [
 ];
 
 /**
- * Pages pass `page`. "home" sits on the dark board, the rest sit on the light sheet.
+ * Pages pass `page`. "home" floats the bar over a photo hero; the rest get a cream bar.
  * The bar steps aside on scroll down and returns on scroll up.
  */
 const NavBar = ({ page }) => {
   const { authUser, logout } = authState();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const lastY = useRef(0);
   const location = useLocation();
-  const dark = page === "home";
+  const overHero = page === "home" && !scrolled;
 
   const links = authUser?.userType === "Organiser" ? organiserLinks : userLinks;
 
@@ -34,9 +36,11 @@ const NavBar = ({ page }) => {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setHidden(y > 120 && y > lastY.current && !open);
+      setHidden(y > 140 && y > lastY.current && !open);
+      setScrolled(y > 40);
       lastY.current = y;
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [open]);
@@ -48,29 +52,26 @@ const NavBar = ({ page }) => {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const tone = dark ? "on-board bg-board text-paper border-[#2a2c31]" : "bg-ground text-ink border-ink";
-
   const navItem = ({ isActive }) =>
-    `relative py-2 text-[15px] font-medium ${isActive ? "after:absolute after:left-0 after:right-0 after:-bottom-[2px] after:h-[3px] after:bg-signal" : ""}`;
+    `block rounded-full px-4 py-2 text-[14px] font-bold uppercase tracking-[0.04em] transition-colors ${
+      isActive ? "bg-ink text-signal" : "hover:bg-signal"
+    }`;
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b-2 transition-transform duration-500 ease-[var(--ease-flip)] ${tone} ${
-        hidden ? "-translate-y-full" : "translate-y-0"
-      }`}
+      className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,box-shadow] duration-500 ease-[var(--ease-out)] ${
+        overHero ? "bg-transparent" : "bg-ground/95 backdrop-blur shadow-[0_1px_0_var(--color-line)]"
+      } ${hidden ? "-translate-y-full" : "translate-y-0"}`}
     >
-      <div className="wrap flex h-16 items-center justify-between gap-6">
-        <Link to="/" className="flex items-center gap-2" aria-label="TripOn home">
-          <span className="grid h-8 w-7 place-items-center rounded-[2px] bg-board-2 text-signal display text-xl relative after:absolute after:inset-x-0 after:top-1/2 after:h-[2px] after:bg-board">
-            T
-          </span>
-          <span className="display text-2xl tracking-tight">TripOn</span>
+      <div className="wrap flex h-[76px] items-center justify-between gap-6">
+        <Link to="/" aria-label="TripOn home" className="shrink-0 transition-transform duration-500 ease-[var(--ease-flip)] hover:-rotate-6 hover:scale-105">
+          <Logo className={`w-auto transition-all ${overHero ? "h-[68px] mt-4" : "h-[54px]"}`} />
         </Link>
 
         {authUser ? (
           <>
             <nav aria-label="Main" className="hidden lg:block">
-              <ul className="flex items-center gap-8">
+              <ul className="flex items-center gap-1 rounded-full bg-ground p-1.5 text-ink shadow-[0_8px_30px_-12px_rgba(0,0,0,.35)]">
                 {links.map((l) => (
                   <li key={l.to}>
                     <NavLink to={l.to} end className={navItem}>
@@ -80,27 +81,31 @@ const NavBar = ({ page }) => {
                 ))}
               </ul>
             </nav>
-            <div className="hidden lg:flex items-center gap-5">
-              <span className="label !text-[12px]">{authUser.fullName}</span>
-              <button onClick={logout} className={`btn btn--sm ${dark ? "btn--ghost-light" : "btn--ghost"}`}>
+            <div className="hidden lg:flex items-center gap-4">
+              <span className={`label !text-[14px] ${overHero ? "!text-ground" : ""}`}>{authUser.fullName}</span>
+              <button onClick={logout} className={`btn btn--sm ${overHero ? "btn--ghost-light" : "btn--ghost"}`}>
                 <Flip>Log out</Flip>
               </button>
             </div>
             <button
-              className="lg:hidden min-h-11 px-3 font-mono text-sm uppercase tracking-wider border-2 border-current rounded-[2px]"
+              className="lg:hidden grid place-items-center h-12 w-14 rounded-2xl bg-ground text-ink shadow-[0_8px_30px_-12px_rgba(0,0,0,.35)]"
               aria-expanded={open}
               aria-controls="mobile-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
               onClick={() => setOpen((o) => !o)}
             >
-              {open ? "Close" : "Menu"}
+              <span aria-hidden="true" className="grid gap-[6px]">
+                <i className={`block h-[2.5px] w-6 rounded bg-current transition-transform ${open ? "translate-y-[4px] rotate-45" : ""}`} />
+                <i className={`block h-[2.5px] w-6 rounded bg-current transition-transform ${open ? "-translate-y-[4.5px] -rotate-45" : ""}`} />
+              </span>
             </button>
           </>
         ) : (
-          <div className="flex items-center gap-3">
-            <NavLink to="/login" className={`btn btn--sm ${dark ? "btn--ghost-light" : "btn--ghost"}`}>
+          <div className="flex items-center gap-2">
+            <NavLink to="/login" className={`btn btn--sm ${overHero ? "btn--ghost-light" : "btn--ghost"}`}>
               <Flip>Log in</Flip>
             </NavLink>
-            <NavLink to="/signup" className={`btn btn--sm ${dark ? "btn--signal" : ""}`}>
+            <NavLink to="/signup" className="btn btn--sm btn--signal">
               <Flip>Sign up</Flip>
             </NavLink>
           </div>
@@ -108,17 +113,14 @@ const NavBar = ({ page }) => {
       </div>
 
       {open && authUser && (
-        <div id="mobile-menu" className="on-board fixed inset-0 top-16 bg-board text-paper lg:hidden overflow-y-auto">
+        <div id="mobile-menu" className="on-board fixed inset-0 top-[76px] bg-board text-ground lg:hidden overflow-y-auto">
           <nav aria-label="Main" className="wrap py-8">
-            <ul className="border-t border-[#2a2c31]">
-              {links.map((l, i) => (
-                <li key={l.to} className="border-b border-[#2a2c31]">
-                  <NavLink to={l.to} end className="flex items-baseline justify-between py-5">
+            <ul className="grid gap-3">
+              {links.map((l) => (
+                <li key={l.to}>
+                  <NavLink to={l.to} end className="block">
                     {({ isActive }) => (
-                      <>
-                        <span className={`display text-5xl ${isActive ? "text-signal" : ""}`}>{l.label}</span>
-                        <span className="label">{String(i + 1).padStart(2, "0")}</span>
-                      </>
+                      <span className={`display block rounded-3xl px-6 py-4 text-5xl ${isActive ? "bg-signal text-ink" : "bg-board-2"}`}>{l.label}</span>
                     )}
                   </NavLink>
                 </li>

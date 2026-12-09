@@ -9,14 +9,14 @@ const SignUp = () => {
 
   return (
     <AuthLayout
-      word={sent ? "CHECK MAIL" : "BOARDING"}
-      kicker="New passenger"
+      word={sent ? "Check your mail" : "Start exploring"}
+      kicker="New traveller"
       title={sent ? "Check your email" : "Sign up"}
       intro={sent ? null : "One account for every trip you plan and every ticket you book."}
       aside={
-        <ol className="grid gap-3 max-w-sm text-[#cfcdc5]">
+        <ol className="grid gap-3 max-w-sm text-[#dbe4d6]">
           {["Create your account", "Confirm the 5-digit code we email you", "Plan your first trip"].map((s, i) => (
-            <li key={s} className="grid grid-cols-[2.5rem_1fr] border-t border-[#2a2c31] pt-3">
+            <li key={s} className="grid grid-cols-[2.5rem_1fr] border-t border-ground/30 pt-3">
               <span className="mono text-signal">{String(i + 1).padStart(2, "0")}</span>
               {s}
             </li>

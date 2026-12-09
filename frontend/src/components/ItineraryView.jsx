@@ -105,7 +105,7 @@ const ItineraryView = ({ days = [], destination, startDate, endDate, cover, even
         <header className="wrap pt-28 md:pt-36 pb-10">
           <div className="grid gap-6 lg:grid-cols-12 items-end border-b-2 border-ink pb-8">
             <div className="lg:col-span-8">
-              <p className="label mb-3">Timetable{startDate ? ` · ${fmtDate(startDate)} → ${fmtDate(endDate)}` : ""}</p>
+              <p className="label mb-3">Your trip{startDate ? ` · ${fmtDate(startDate)} → ${fmtDate(endDate)}` : ""}</p>
               <h1 className="display text-[clamp(3.5rem,11vw,10rem)] break-words">{title}</h1>
             </div>
             <dl className="lg:col-span-4 grid grid-cols-2 gap-6">
@@ -119,7 +119,7 @@ const ItineraryView = ({ days = [], destination, startDate, endDate, cover, even
               </div>
             </dl>
           </div>
-          {cover && <img src={cover} alt={`${title}`} className="mt-8 h-[38vh] min-h-56 w-full object-cover rounded-[2px]" />}
+          {cover && <img src={cover} alt={`${title}`} className="mt-8 h-[38vh] min-h-56 w-full object-cover rounded-2xl" />}
         </header>
 
         {days.length === 0 ? (
@@ -134,7 +134,7 @@ const ItineraryView = ({ days = [], destination, startDate, endDate, cover, even
                 </p>
                 <p className="label">{coords.length ? `${coords.length} on map` : "Locating stops…"}</p>
               </div>
-              <div className="border-2 border-ink rounded-[2px] overflow-hidden h-[52vh] min-h-80">
+              <div className="border-2 border-ink rounded-2xl overflow-hidden h-[52vh] min-h-80">
                 <MapContainer center={[22, 77]} zoom={5} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
                   <TileLayer
                     url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -160,7 +160,7 @@ const ItineraryView = ({ days = [], destination, startDate, endDate, cover, even
                     <span aria-hidden="true" className="absolute left-[15px] top-0 bottom-0 w-[2px] bg-ink" />
                     <span
                       aria-hidden="true"
-                      className={`absolute left-[6px] top-6 h-5 w-5 rounded-[2px] border-2 border-ink ${isOpen ? "bg-signal" : "bg-ground"}`}
+                      className={`absolute left-[6px] top-6 h-5 w-5 rounded-2xl border-2 border-ink ${isOpen ? "bg-signal" : "bg-ground"}`}
                     />
                     <h2>
                       <button
@@ -200,7 +200,7 @@ const ItineraryView = ({ days = [], destination, startDate, endDate, cover, even
                                 {p.description && <span className="block text-muted mt-1 text-[15px]">{p.description}</span>}
                               </span>
                               {p.image ? (
-                                <img src={p.image} alt="" loading="lazy" className="h-16 w-full object-cover rounded-[2px]" onError={(e) => (e.currentTarget.style.display = "none")} />
+                                <img src={p.image} alt="" loading="lazy" className="h-16 w-full object-cover rounded-2xl" onError={(e) => (e.currentTarget.style.display = "none")} />
                               ) : (
                                 <span />
                               )}
@@ -214,8 +214,8 @@ const ItineraryView = ({ days = [], destination, startDate, endDate, cover, even
                 );
               })}
               <li className="relative pl-12 pt-2">
-                <span aria-hidden="true" className="absolute left-[6px] top-2 h-5 w-5 bg-ink rounded-[2px]" />
-                <span className="label">Terminus</span>
+                <span aria-hidden="true" className="absolute left-[6px] top-2 h-5 w-5 bg-ink rounded-2xl" />
+                <span className="label">End of trip</span>
               </li>
             </ol>
           </section>

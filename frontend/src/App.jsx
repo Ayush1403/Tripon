@@ -16,7 +16,6 @@ import AllEvents from "./pages/AllEvents";
 import UserBooking from "./pages/UserBooking";
 import MyTrip from "./pages/MyTrip";
 import UserEvents from "./pages/UserEvents";
-import SplitFlap from "./components/SplitFlap";
 
 const titles = {
   "/": "Plan a trip",
@@ -35,13 +34,15 @@ const titles = {
 };
 
 const NotFound = () => (
-  <main id="main" className="on-board min-h-dvh bg-board text-paper grid place-items-center px-5">
+  <main id="main" className="on-board relative isolate min-h-dvh text-ground grid place-items-center px-5">
+    <img src="/images/stock/foggy-path.jpg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+    <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[rgba(34,60,54,.72)]" />
     <div className="text-center">
-      <SplitFlap word="CANCELLED" cells={9} className="justify-center [--flap-w:clamp(26px,8vw,72px)]" label="Status" />
-      <h1 className="display text-4xl md:text-6xl mt-10">This platform has no trains</h1>
-      <p className="text-[#cfcdc5] mt-4 mb-8">The page you asked for doesn't exist or has moved.</p>
+      <p className="display hl text-[clamp(6rem,22vw,16rem)] leading-[0.85]">404</p>
+      <h1 className="display text-4xl md:text-6xl mt-4">This trail goes nowhere</h1>
+      <p className="text-ground/90 mt-4 mb-8">The page you asked for doesn't exist or has moved.</p>
       <Link to="/" className="btn btn--signal">
-        Back to departures
+        Back to the start
       </Link>
     </div>
   </main>

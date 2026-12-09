@@ -24,7 +24,7 @@ const nights = (a, b) => {
   return n >= 0 ? n + 1 : null;
 };
 
-/** The paper ticket on the home board. Reports the typed destination so the board can flip to it. */
+/** The trip request card under the home hero. Reports the typed destination so the headline can follow it. */
 const ItenaryCreation = ({ onDestinationChange }) => {
   const { itenaryCreate, isItenaryCreating, error, setSelectedItenary } = itenaryState();
   const navigate = useNavigate();
@@ -58,48 +58,49 @@ const ItenaryCreation = ({ onDestinationChange }) => {
   const today = new Date().toISOString().split("T")[0];
 
   return (
-    <div className="ticket w-full" style={{ "--notch-bg": "var(--color-board)" }}>
-      <div className="flex items-center justify-between px-6 pt-5 pb-4">
-        <p className="label !text-ink">Trip request</p>
-        <p className="label">Single · Gemini</p>
+    <div className="rounded-[28px] md:rounded-[36px] bg-ground text-ink p-6 md:p-8 shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+        <h2 className="display text-3xl md:text-4xl">Plan a trip</h2>
+        <p className="label">Day by day · made with Gemini</p>
       </div>
 
       {isItenaryCreating ? (
-        <div className="ticket__perf px-6 py-12" role="status" aria-live="polite">
-          <p className="display text-5xl">Planning</p>
-          <p className="mt-3 text-muted">
-            Working out each day for {formData.destination || "your trip"}, then finding photos for every stop. This can take a
-            little while, so keep this tab open.
-          </p>
-          <span className="dots mt-6 text-ink" aria-hidden="true">
+        <div className="py-8 text-center" role="status" aria-live="polite">
+          <span className="dots text-leaf" aria-hidden="true">
             <i />
             <i />
             <i />
           </span>
+          <p className="display text-5xl mt-4">
+            Planning <span className="hl">{formData.destination || "your trip"}</span>
+          </p>
+          <p className="mt-3 text-muted max-w-lg mx-auto">
+            Working out each day, then finding a photo for every stop. This can take a little while, so keep this tab open.
+          </p>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="ticket__perf px-6 pt-6 pb-6 grid gap-2">
-          <div className="field">
-            <label htmlFor="destination" className="field__label">
-              To
-            </label>
-            <input
-              id="destination"
-              name="destination"
-              value={formData.destination}
-              onChange={handleChange}
-              placeholder="Jaipur"
-              autoComplete="off"
-              className="field__input display !text-4xl !font-extrabold !normal-case tracking-normal"
-              required
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-5 mt-4">
+        <form onSubmit={handleSubmit}>
+          <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.1fr]">
+            <div className="field sm:col-span-2 lg:col-span-1">
+              <label htmlFor="destination" className="field__label">
+                Where to?
+              </label>
+              <input
+                id="destination"
+                name="destination"
+                value={formData.destination}
+                onChange={handleChange}
+                placeholder="Jaipur"
+                autoComplete="off"
+                className="field__input display !text-4xl tracking-normal"
+                required
+              />
+            </div>
             <div className="field">
               <label htmlFor="startDate" className="field__label">
                 Leaving
               </label>
-              <input id="startDate" type="date" name="startDate" min={today} value={formData.startDate} onChange={handleChange} className="field__input mono !text-base" required />
+              <input id="startDate" type="date" name="startDate" min={today} value={formData.startDate} onChange={handleChange} className="field__input !text-base" required />
             </div>
             <div className="field">
               <label htmlFor="endDate" className="field__label">
@@ -112,50 +113,51 @@ const ItenaryCreation = ({ onDestinationChange }) => {
                 min={formData.startDate || today}
                 value={formData.endDate}
                 onChange={handleChange}
-                className="field__input mono !text-base"
+                className="field__input !text-base"
                 required
               />
             </div>
-          </div>
-          <div className="field mt-4">
-            <label htmlFor="budget" className="field__label">
-              Budget for the whole trip
-            </label>
-            <div className="flex items-baseline gap-2 border-b-2 border-ink focus-within:border-signal">
-              <span className="mono text-lg">₹</span>
-              <input
-                id="budget"
-                name="budget"
-                inputMode="numeric"
-                value={formData.budget}
-                onChange={handleChange}
-                placeholder="25000"
-                className="field__input mono !border-0 !shadow-none"
-                required
-              />
+            <div className="field sm:col-span-2 lg:col-span-1">
+              <label htmlFor="budget" className="field__label">
+                Budget, whole trip
+              </label>
+              <div className="flex items-baseline gap-2 border-b-2 border-ink focus-within:border-leaf">
+                <span className="mono text-lg">₹</span>
+                <input
+                  id="budget"
+                  name="budget"
+                  inputMode="numeric"
+                  value={formData.budget}
+                  onChange={handleChange}
+                  placeholder="25000"
+                  className="field__input mono !border-0 !shadow-none"
+                  required
+                />
+              </div>
             </div>
           </div>
 
-          <dl className="mt-5 grid grid-cols-2 gap-4">
-            <div>
-              <dt className="label">Days</dt>
-              <dd className="mono text-2xl">{days ? String(days).padStart(2, "0") : "--"}</dd>
-            </div>
-            <div>
-              <dt className="label">Budget class</dt>
-              <dd className="mono text-2xl">{formData.budgetCategory || "--"}</dd>
-            </div>
-          </dl>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+            <dl className="flex gap-3">
+              <div className="rounded-full bg-paper px-4 py-2 flex items-baseline gap-2">
+                <dt className="label">Days</dt>
+                <dd className="mono text-xl">{days ? String(days).padStart(2, "0") : "--"}</dd>
+              </div>
+              <div className="rounded-full bg-paper px-4 py-2 flex items-baseline gap-2">
+                <dt className="label">Budget</dt>
+                <dd className="mono text-xl">{formData.budgetCategory || "--"}</dd>
+              </div>
+            </dl>
+            <Button type="submit" disabled={isItenaryCreating} className="w-full sm:w-auto">
+              Make my itinerary
+            </Button>
+          </div>
 
           {error && (
-            <p role="alert" className="text-stop text-sm mt-2">
+            <p role="alert" className="text-stop text-sm mt-3">
               {error}
             </p>
           )}
-
-          <Button type="submit" disabled={isItenaryCreating} block className="mt-4">
-            Print my itinerary
-          </Button>
         </form>
       )}
     </div>

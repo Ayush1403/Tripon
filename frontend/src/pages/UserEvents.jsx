@@ -32,7 +32,7 @@ const UserEvents = () => {
     <>
       <NavBar page="explore" />
       <main id="main" className="pb-8">
-        <PageHead kicker="Platform notices" title="Events" count={events.length}>
+        <PageHead kicker="Things to do" title="Events" count={events.length}>
           <SearchInput id="event-search" label="Search events, organisers or places" placeholder="Search events, organisers, places" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
           <Segmented
             label="Filter by availability"
