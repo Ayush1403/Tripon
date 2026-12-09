@@ -12,7 +12,7 @@ export const resend = new Resend(process.env.RESEND_API);
 export const sendMail = async({to , subject , html , from}) => {
   try {
     const response  = await resend.emails.send({
-      from: from || "TripOn <noreply@ayushsrivastava.in>",
+      from: from || "TripOn <noreply@ayushsrivastava.online>",
       to,
       subject,
       html,
