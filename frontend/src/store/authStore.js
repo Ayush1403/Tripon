@@ -18,21 +18,18 @@ export const authState =create((set,get)=>({
            
         })
     try {
-          set({
-            isCheckingAuth: false,
-        })
+        // Keep isCheckingAuth true until the reply arrives, so protected routes don't bounce to /login on a direct link.
         const res = await axiosAPI.get('/user/check')
         set({
             isCheckingAuth: false,
             authUser: res.data,
         })
-       
-    } catch (error) {
+    } catch {
+        // 401 just means nobody is logged in
         set({
             isCheckingAuth: false,
            authUser: null
         })
-        console.log(error)
     }
     finally{
      

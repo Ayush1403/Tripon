@@ -1,109 +1,175 @@
-import React, { useEffect } from 'react'
-import NavBar from '../components/NavBar.jsx'
-import { eventState } from '../store/eventStore.js'
-import { authState } from '../store/authStore.js'
-import { useNavigate } from 'react-router-dom'
+import React, { useEffect, useMemo } from "react";
+import { Link } from "react-router-dom";
+import NavBar from "../components/NavBar.jsx";
+import SplitFlap from "../components/SplitFlap.jsx";
+import { EventBoard, isPast, occupancy } from "../components/OrganiserTable.jsx";
+import { ButtonLink, FigureStrip, Loading, fmtDate, rupees } from "../components/ui.jsx";
+import { eventState } from "../store/eventStore.js";
+import { authState } from "../store/authStore.js";
+import Foot from "./Foot.jsx";
 
-import Foot from './Foot.jsx'
+const IDLE = ["ON SALE", "BOARDING", "HOUSEFULL", "TONIGHT"];
 
 const OrganiserDashboard = () => {
-  const { getEvent, events } = eventState();
-  const { authUser, checkAuth } = authState();
-  const navigate = useNavigate();
-
+  const { getEvent, events, isEventLoading, error } = eventState();
+  const { authUser } = authState();
 
   useEffect(() => {
-    checkAuth();
-  }, []);
-
-  useEffect(() => {
-    if (authUser?.userType === "Organiser") {
-      getEvent();
-    }
+    if (authUser?.userType === "Organiser") getEvent();
   }, [authUser]);
 
+  const list = Array.isArray(events) ? events : [];
+  const upcoming = useMemo(
+    () => list.filter((e) => !isPast(e)).sort((a, b) => new Date(a.eventDate) - new Date(b.eventDate)),
+    [list]
+  );
+  const next = upcoming[0];
+  const totals = list.reduce(
+    (t, e) => {
+      const o = occupancy(e);
+      t.sold += o.booked;
+      t.seats += o.total;
+      t.sales += o.booked * (Number(e.price) || 0);
+      return t;
+    },
+    { sold: 0, seats: 0, sales: 0 }
+  );
 
-  // Get only the 5 most recent events
-  const recentEvents = events.slice(0, 5);
+  const stamp = new Date().toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" });
+  const firstName = authUser?.fullName?.split(" ")[0];
+  const nextOcc = next && occupancy(next);
 
   return (
-    <section className='w-full pt-16 gap-12 min-h-dvh flex flex-col relative'>
-      <NavBar page="organise" />
-      
-      <div className='w-full flex justify-center rounded-lg h-[450px]'>
-        <div className='w-[95%] h-full relative rounded-3xl overflow-hidden'>
-          <img src="/images/hero-bg.jpg" alt="" className='size-full object-cover' />
-          <div className='w-full flex flex-col justify-center px-10 bg-gradient-to-r from-20% from-black/70 to-black/5 h-full z-30 absolute inset-0'>
-            <h1 className='text-white  font-bold font-poppins text-[4rem] '>Reach More Attendees, <br />Fill More Seats</h1>
-            <button
-            onClick={()=>(navigate("/eventcreate"))}
-            className='cursor-pointer mt-4 w-fit p-4 font-poppins  rounded-lg shadow-2xs 
-            hover:bg-transparent hover:border-2 border-white transition-all
-            duration-300 ease-linear hover:text-white active:scale-95  text-xl bg-white'>
-              Create Events
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <section className='px-10 w-dvw  flex flex-col'>
-        <div className='w-full'>
-          <h1 className='font-rubik font-medium text-[2.5rem]'>Recent Events</h1>
-        </div> <div className='flex flex-row overflow-x-scroll scrollbar-hidden gap-6'>
-          {recentEvents.map((event) => {
-            const seatsBooked = (event.Seats || 0) - (event.avilableSeats || 0);
-            const bookingPercentage = event.Seats 
-              ? Math.round((seatsBooked / event.Seats) * 100) 
-              : 0;
-
-            return (
-              <div key={event._id} className="w-[384px] shrink-0 flex flex-col bg-white rounded-2xl shadow-gray-300/40 shadow-blur shadow-xl p-2">
-                <div className="h-66 rounded-2xl">
-                  <img src={event.eventImage} alt="" className="shadow-xl size-full transition-all linear duration-200 hover:scale-110 rounded-2xl object-cover" />
-                </div>
-                <div className="px-6 mb-2">
-                  <h1 className="font-light mt-4 text-[15px] font-rubik">
-                    {event.organiserName}
-                  </h1>
-                  <h1 className="font-semibold capitalize text-xl font-rubik">
-                    {event.eventName}
-                  </h1>
-                </div>
-                
-                <div className="px-6 mb-2">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-sm font-rubik text-gray-600">Total Seats: {event.Seats || 0}</span>
-                    <span className="text-sm font-rubik text-gray-600">{bookingPercentage}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
-                    <div 
-                      className="bg-blue-600 h-2 rounded-full transition-all duration-500"
-                      style={{ width: `${bookingPercentage}%` }}
-                    ></div>
-                  </div>
-                  <div className="flex justify-between text-sm font-rubik">
-                    <span className="text-gray-700">Booked: {seatsBooked}</span>
-                    <span className="text-gray-700">Available: {event.avilableSeats || 0}</span>
-                  </div>
-                </div>
-
-                <div className="flex w-full items-center px-4 justify-between">
-                  <h1 className="mb-2 ml-2 font-semibold font-rubik text-2xl">
-                    Rs. {event.price}
-                  </h1>
-                 <button className="border-[#2C7A7B] border-2 active:scale-95 transition-all ease-in-out duration-300 cursor-pointer hover:bg-[rgba(44,122,123,0.1)] text-[#2C7A7B] w-fit p-2 mb-2 ml-2 font-rubik rounded-xl"
-                  onClick={()=>(navigate(`/eventshow/${event._id}`))}>
-                  View Details
-                 </button>
-                </div>
+    <>
+      <NavBar page="home" />
+      <main id="main">
+        <section className="on-board bg-board text-paper pt-28 md:pt-32 pb-16 md:pb-24">
+          <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-10 items-end">
+            <div className="lg:col-span-7">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-6">
+                <span className="plate">Control room</span>
+                <span className="label">{stamp}</span>
+                <span className="label">{upcoming.length} on the board</span>
               </div>
-            );
-          })}
-        </div>
-      </section>
-      <Foot />
-    </section>
-  );
-}
 
-export default OrganiserDashboard
+              <SplitFlap
+                word={next?.place?.toUpperCase()}
+                idleWords={IDLE}
+                cells={9}
+                label="Next event city"
+                className="[--flap-w:clamp(28px,8.4vw,74px)] [--flap-gap:clamp(3px,0.7vw,7px)]"
+              />
+
+              <div className="mt-4 grid grid-cols-3 max-w-[40rem] border-t border-[#2a2c31] pt-3">
+                <span className="label">Next up</span>
+                <span className="label col-span-2 text-signal! truncate">
+                  {next ? `${next.eventName} · ${fmtDate(next.eventDate)}` : "Nothing scheduled"}
+                </span>
+              </div>
+
+              <h1 className="display mt-12 md:mt-16 text-[clamp(3rem,7.2vw,6.6rem)] max-w-[12ch]">
+                {firstName ? `${firstName}, fill` : "Fill"} every seat on the board.
+              </h1>
+              <p className="mt-6 max-w-[34rem] text-lg text-[#cfcdc5]">
+                Publish an event and travellers planning a trip to that city see it on their itinerary. Seats count down here as
+                tickets sell.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ButtonLink to="/eventcreate" variant="signal">
+                  Post a new event
+                </ButtonLink>
+                <ButtonLink to="/all-events" variant="ghost-light">
+                  All my events
+                </ButtonLink>
+              </div>
+            </div>
+
+            {next && (
+              <aside aria-label="Next event" className="lg:col-span-5 lg:col-start-8">
+                <div className="ticket" style={{ "--notch-bg": "var(--color-board)" }}>
+                  <div className="flex items-center justify-between px-6 pt-5 pb-4">
+                    <p className="label !text-ink">Next departure</p>
+                    <p className="label">{fmtDate(next.eventDate)}</p>
+                  </div>
+                  <div className="ticket__perf">
+                    {next.eventImage && <img src={next.eventImage} alt="" className="h-44 w-full object-cover" />}
+                    <div className="px-6 py-5">
+                      <p className="label">{next.organiserName}</p>
+                      <p className="display text-4xl mt-1 leading-[0.9]">{next.eventName}</p>
+                      <dl className="mt-5 grid grid-cols-3 gap-4">
+                        <div>
+                          <dt className="label">Where</dt>
+                          <dd className="mt-1 truncate">{next.place}</dd>
+                        </div>
+                        <div>
+                          <dt className="label">Sold</dt>
+                          <dd className="mono text-xl mt-1">
+                            {nextOcc.booked}/{nextOcc.total}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="label">Price</dt>
+                          <dd className="mono text-xl mt-1">{rupees(next.price)}</dd>
+                        </div>
+                      </dl>
+                      <Link to={`/eventshow/${next._id}`} className="link inline-block mt-5">
+                        See tickets sold
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            )}
+          </div>
+        </section>
+
+        <section aria-labelledby="board-title" className="wrap py-20 md:py-28">
+          <div className="mb-12">
+            <FigureStrip
+              items={[
+                { label: "Events", value: String(list.length).padStart(2, "0") },
+                { label: "Upcoming", value: String(upcoming.length).padStart(2, "0") },
+                { label: "Seats sold", value: `${totals.sold}/${totals.seats}` },
+                { label: "Ticket sales", value: rupees(totals.sales) },
+              ]}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <h2 id="board-title" className="display text-[clamp(2.75rem,6vw,5rem)]">
+              Latest events
+            </h2>
+            {list.length > 5 && (
+              <Link to="/all-events" className="link">
+                All events ({list.length})
+              </Link>
+            )}
+          </div>
+
+          {error && (
+            <p role="alert" className="border-2 border-stop text-stop px-4 py-3 mb-8">
+              {error}
+            </p>
+          )}
+
+          {isEventLoading && !list.length ? (
+            <Loading>Loading your events</Loading>
+          ) : list.length ? (
+            <EventBoard events={list.slice(0, 5)} />
+          ) : (
+            <div className="border-y-2 border-ink py-12 grid md:grid-cols-2 gap-6 items-center">
+              <p className="display text-4xl md:text-5xl text-muted">The board is empty</p>
+              <div>
+                <p className="text-muted max-w-sm mb-6">Post your first event. It shows up for every traveller planning a trip to that city.</p>
+                <ButtonLink to="/eventcreate">Post a new event</ButtonLink>
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+      <Foot />
+    </>
+  );
+};
+
+export default OrganiserDashboard;

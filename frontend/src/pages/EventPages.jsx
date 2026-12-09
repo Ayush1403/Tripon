@@ -1,158 +1,110 @@
-import React, { useEffect } from 'react'
-import { useParams } from 'react-router-dom'
-import { eventState } from '../store/eventStore.js'
-import { authState } from '../store/authStore.js'
-import { bookingState } from '../store/bookingStore.jsx'
-import { Ticket, User, Phone, DollarSign, CheckCircle, CreditCard, Hash } from 'lucide-react'
-import NavBar from '../components/NavBar.jsx'
+import React, { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import NavBar from "../components/NavBar.jsx";
+import BookingTicket from "../components/BookingTicket.jsx";
+import { SeatGauge, occupancy } from "../components/OrganiserTable.jsx";
+import { Empty, FigureStrip, Loading, PageHead, SearchInput, Segmented, fmtDate, rupees } from "../components/ui.jsx";
+import { eventState } from "../store/eventStore.js";
+import { bookingState } from "../store/bookingStore.jsx";
+import Foot from "./Foot.jsx";
+
 const EventPages = () => {
   const { eventId } = useParams();
   const { getAllTickets, order, isBookingLoaded, error } = bookingState();
-  const { authUser, checkAuth } = authState();
+  const { events, getEvent } = eventState();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
-    if (eventId) {
-      getAllTickets(eventId);
-    }
-  }, [eventId, getAllTickets])
+    if (eventId) getAllTickets(eventId);
+  }, [eventId, getAllTickets]);
 
-  if (isBookingLoaded) {
-    return (
+  // Opened straight from a link: load the organiser's events so the header can name this one.
+  useEffect(() => {
+    if (!Array.isArray(events) || !events.some((e) => e._id === eventId)) getEvent();
+  }, [eventId]);
 
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-purple-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600 text-lg">Loading tickets...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50 flex items-center justify-center">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6 max-w-md">
-          <p className="text-red-600 font-medium">Error: {error}</p>
-        </div>
-      </div>
-    )
-  }
+  const event = Array.isArray(events) ? events.find((e) => e._id === eventId) : null;
+  const o = event ? occupancy(event) : null;
+  const list = Array.isArray(order) ? order : [];
+  const q = searchTerm.toLowerCase();
+  const shown = list.filter((b) => {
+    const match = [b.attendeeDetails?.name, b.attendeeDetails?.Mobile, b.bookingId, b.transactionId].some((v) => String(v ?? "").toLowerCase().includes(q));
+    return match && (filter === "all" || b.bookingStatus === filter);
+  });
+  const paid = list.filter((b) => b.paymentStatus === "paid");
 
   return (
+    <>
+      <NavBar page="organise" />
+      <main id="main" className="pb-8">
+        <PageHead kicker={event ? `Tickets · ${event.place} · ${fmtDate(event.eventDate)}` : "Tickets sold"} title={event?.eventName || "Event tickets"} count={list.length}>
+          <SearchInput
+            id="ticket-search"
+            label="Search by attendee, mobile, booking or transaction ID"
+            placeholder="Attendee, mobile or booking ID"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <Segmented
+            label="Filter by status"
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: "all", label: "All" },
+              { value: "confirmed", label: "Confirmed" },
+              { value: "pending", label: "Pending" },
+            ]}
+          />
+        </PageHead>
 
-    <div className="min-h-screen bg-gradient-to-br pt-16 from-purple-50 to-blue-50 py-8 px-4">
-      <NavBar page="organise"/>
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">Event Tickets</h1>
-          <p className="text-gray-600">View all bookings for this event</p>
-        </div>
-
-        {order && order.length > 0 ? (
-          <div className="space-y-6">
-            {order.map((ticket) => (
-              <div 
-                key={ticket._id} 
-                className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300"
-              >
-                <div className="bg-gradient-to-r from-purple-600 to-blue-600 px-6 py-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <Ticket className="text-white" size={24} />
-                      <h2 className="text-xl font-bold text-white">Booking #{ticket.bookingId}</h2>
-                    </div>
-                    <span className={`px-4 py-1 rounded-full text-sm font-semibold ${
-                      ticket.bookingStatus === 'confirmed' 
-                        ? 'bg-green-400 text-green-900' 
-                        : 'bg-yellow-400 text-yellow-900'
-                    }`}>
-                      {ticket.bookingStatus.toUpperCase()}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-6">
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div className="space-y-4">
-                      <div className="flex items-start space-x-3">
-                        <User className="text-purple-600 mt-1 flex-shrink-0" size={20} />
-                        <div>
-                          <p className="text-sm text-gray-500 font-medium">Attendee Name</p>
-                          <p className="text-gray-800 font-semibold">{ticket.attendeeDetails.name}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start space-x-3">
-                        <Phone className="text-purple-600 mt-1 flex-shrink-0" size={20} />
-                        <div>
-                          <p className="text-sm text-gray-500 font-medium">Mobile</p>
-                          <p className="text-gray-800 font-semibold">{ticket.attendeeDetails.Mobile}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start space-x-3">
-                        <Ticket className="text-purple-600 mt-1 flex-shrink-0" size={20} />
-                        <div>
-                          <p className="text-sm text-gray-500 font-medium">Seats</p>
-                          <p className="text-gray-800 font-semibold">{ticket.seatsNeeded} Seats</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-4">
-                      <div className="flex items-start space-x-3">
-                        <DollarSign className="text-green-600 mt-1 flex-shrink-0" size={20} />
-                        <div>
-                          <p className="text-sm text-gray-500 font-medium">Total Price</p>
-                          <p className="text-gray-800 font-bold text-xl">₹{ticket.totalPrice}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start space-x-3">
-                        <CheckCircle className="text-green-600 mt-1 flex-shrink-0" size={20} />
-                        <div>
-                          <p className="text-sm text-gray-500 font-medium">Payment Status</p>
-                          <p className="text-gray-800 font-semibold capitalize">{ticket.paymentStatus}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start space-x-3">
-                        <CreditCard className="text-purple-600 mt-1 flex-shrink-0" size={20} />
-                        <div>
-                          <p className="text-sm text-gray-500 font-medium">Payment Method</p>
-                          <p className="text-gray-800 font-semibold capitalize">{ticket.paymentMethod}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-6 pt-6 border-t border-gray-200">
-                    <div className="flex items-center space-x-3">
-                      <Hash className="text-gray-400" size={20} />
-                      <div className="flex-1">
-                        <p className="text-sm text-gray-500">Transaction ID</p>
-                        <p className="text-gray-700 font-mono text-sm">{ticket.transactionId}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm text-gray-500">Event Code</p>
-                        <p className="text-gray-700 font-semibold">{ticket.eventCode}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+        <div className="wrap">
+          <div className="mb-12">
+            <FigureStrip
+              items={[
+                { label: "Bookings", value: String(list.length).padStart(2, "0") },
+                { label: "Seats sold", value: o ? `${o.booked}/${o.total}` : String(list.reduce((s, b) => s + (b.seatsNeeded || 0), 0)).padStart(2, "0") },
+                { label: "Seats left", value: o ? String(o.left).padStart(2, "0") : "--" },
+                { label: "Collected", value: rupees(paid.reduce((s, b) => s + (b.totalPrice || 0), 0)) },
+              ]}
+            />
+            {o && (
+              <div className="mt-4 flex items-center gap-3">
+                <SeatGauge pct={o.pct} />
+                <span className="label">{o.pct}% of seats sold</span>
               </div>
-            ))}
+            )}
           </div>
-        ) : (
-          <div className="bg-white rounded-xl shadow-lg p-12 text-center">
-            <Ticket className="mx-auto text-gray-300 mb-4" size={64} />
-            <h3 className="text-xl font-semibold text-gray-700 mb-2">No Tickets Found</h3>
-            <p className="text-gray-500">There are no bookings for this event yet.</p>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
 
-export default EventPages
+          {error && (
+            <p role="alert" className="border-2 border-stop text-stop px-4 py-3 mb-8">
+              {error}
+            </p>
+          )}
+
+          {isBookingLoaded ? (
+            <Loading>Loading tickets</Loading>
+          ) : shown.length > 0 ? (
+            <div className="grid gap-6">
+              {shown.map((b) => (
+                <BookingTicket key={b._id} booking={b} />
+              ))}
+            </div>
+          ) : (
+            <Empty
+              title={searchTerm || filter !== "all" ? "No match" : "No tickets yet"}
+              action={!searchTerm && filter === "all" && <Link to="/all-events" className="link">Back to my events</Link>}
+            >
+              {searchTerm || filter !== "all"
+                ? "Try another search or switch the filter back to All."
+                : "When a traveller books this event, their ticket shows up here with the payment details."}
+            </Empty>
+          )}
+        </div>
+      </main>
+      <Foot />
+    </>
+  );
+};
+
+export default EventPages;

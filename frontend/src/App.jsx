@@ -55,8 +55,14 @@ const App = () => {
     checkAuth();
   }, [checkAuth]);
 
+  const isOrganiser = authUser?.userType === "Organiser";
   useEffect(() => {
-    document.title = `${titles[pathname] || "TripOn"} · TripOn`;
+    const title =
+      pathname === "/" && isOrganiser ? "Dashboard" : pathname.startsWith("/eventshow/") ? "Event tickets" : titles[pathname];
+    document.title = `${title || "TripOn"} · TripOn`;
+  }, [pathname, isOrganiser]);
+
+  useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
