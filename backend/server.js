@@ -9,8 +9,6 @@ import cors from 'cors'
 import cookieParser from 'cookie-parser'
 import './config/eventExpire.js'
 dotenv.config();
-console.log("DEBUG MAIL_ID:", process.env.MAIL_ID);
-console.log("DEBUG MAIL_PASS:", process.env.MAIL_PASS ? "LOADED" : "MISSING");
 
 const app = express();
 app.use(cors({

@@ -57,7 +57,6 @@ const OtpVerification = ({ username }) => {
   const handleResendOtp = () => {
     setResendTimer(30) // restart timer
     // 🔴 Leave resend OTP logic for backend/API
-    console.log('Resend OTP clicked')
   }
 
   return (

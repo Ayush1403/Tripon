@@ -100,7 +100,7 @@ export const createUser = async (req, res) => {
     }
   } catch (error) {
     res.status(500).json({ success: false, error: "Internal server error" });
-    console.log(error.error);
+    console.error(error);
   }
 };
 
@@ -143,9 +143,8 @@ export const verifyUser = async (req, res) => {
         isVerified: otpVerify.isVerified,
       },
     });
-    console.log("ver");
   } catch (error) {
-    console.log(error.error);
+    console.error(error);
     res.status(500).json({ success: false, error: "Internal Server Error" });
   }
 };
@@ -174,7 +173,7 @@ export const resendOtp = async (req, res) => {
       error: "New OTP sent successfully",
     });
   } catch (error) {
-    console.error(error.error);
+    console.error(error);
     return res
       .status(500)
       .json({ success: false, error: "Internal Server Error" });
@@ -220,7 +219,7 @@ export const userSignin = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ error: "Internal Server Error" });
-    console.log(error.error);
+    console.error(error);
   }
 };
 
@@ -233,7 +232,7 @@ export const logoutUser = async (req, res) => {
     res.status(201).json({ error: "LoggedOut Successfully" });
   } catch (error) {
     res.status(500).json({ error: "Internal Server Error" });
-    console.log(error.error);
+    console.error(error);
   }
 };
 //Check Authentication
@@ -241,7 +240,7 @@ export const checkAuth = (req, res) => {
   try {
     res.status(200).json(req.user);
   } catch (error) {
-    console.log("error in checkAuth", error.error);
+    console.error("error in checkAuth", error);
     res.status(500).json({ error: "Internal Server Error" });
   }
 };

@@ -29,9 +29,7 @@ export const eventState = create((set, get) => ({
       // Append the file
       if (data.eventImage && data.eventImage instanceof File) {
         formData.append('eventImage', data.eventImage);
-        console.log("✅ File attached:", data.eventImage.name);
       } else {
-        console.error("❌ No valid file!");
         throw new Error("Please select an image");
       }
 

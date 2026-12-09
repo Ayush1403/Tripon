@@ -57,7 +57,6 @@ popupAnchor: [-3 , -76],
     }
   }, [selectedItenary?.destination]);
 
-  console.log('Events for destination:', eventsDestination);
 
 
   useEffect(()=>{

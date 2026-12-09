@@ -122,7 +122,7 @@ const getUnsplashImage = async (placeName, destination) => {
 
     return null;
   } catch (err) {
-    console.error("Unsplash error:", err.error);
+    console.error("Unsplash error:", err);
     return null;
   }
 };
@@ -151,7 +151,7 @@ const getPexelsImage = async (placeName, destination) => {
 
     return null;
   } catch (err) {
-    console.error("Pexels error:", err.error);
+    console.error("Pexels error:", err);
     return null;
   }
 };

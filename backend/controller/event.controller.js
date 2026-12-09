@@ -5,17 +5,11 @@ export const createEvent = async(req,res) => {
     const { eventName , organiserName , eventDate , price , place , avilableSeats} = req.body;
      const userId = req.user._id; 
 
-      console.log("=== DEBUG INFO ===");
-    console.log("Body:", req.body);
-    console.log("File:", req.file);
-    console.log("uploadCloud function:", uploadCloud); // This will show if it's imported
-    console.log("==================");
      
        let eventImage = null;
         try {
             const result = await uploadCloud(req.file.buffer); // ✅ Use uploadCloud
             eventImage = result.secure_url;
-            console.log("Image uploaded successfully:", eventImage);
         } catch (uploadError) {
             console.log("Cloudinary upload error:", uploadError);
             return res.status(500).json({success: false, error: "Failed to upload image"});

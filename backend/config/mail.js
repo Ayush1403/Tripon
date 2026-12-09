@@ -17,7 +17,6 @@ export const sendMail = async({to , subject , html , from}) => {
       subject,
       html,
     })
-    console.log("Email Sent")
 
     return response;
   } catch (error) {
