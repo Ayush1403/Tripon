@@ -25,6 +25,9 @@ app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 app.use(cookieParser())
 
+// Lightweight route for uptime pingers; keeps the free Render instance awake.
+app.get('/health', (req, res) => res.send('ok'))
+
 app.use('/user',userRouter)
 app.use('/iten',itenaryRouter)
 app.use('/event',eventRouter)
