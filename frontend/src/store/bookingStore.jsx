@@ -14,7 +14,7 @@ export const bookingState = create((set) => ({
       set({ order: res.data, isLoading: false });
       return res.data;
     } catch (err) {
-      set({ error: err.response?.data?.message || "Booking failed", isLoading: false });
+      set({ error: err.response?.data?.error || err.response?.data?.message || "Booking failed", isLoading: false });
     }
   },
 
@@ -24,7 +24,7 @@ export const bookingState = create((set) => ({
       return res.data;
     } catch (err) {
       console.error(err);
-      return { success: false, message: "Verification failed" };
+      return { success: false, message: err.response?.data?.error || "Verification failed" };
     }
   },
 
@@ -43,7 +43,7 @@ export const bookingState = create((set) => ({
       } catch (error) {
          set({
           isBookingLoaded:false,
-          error: error?.response?.error || error.error,
+          error: error?.response?.data?.error || "Couldn't load tickets",
         })
       }
   },
@@ -62,7 +62,7 @@ export const bookingState = create((set) => ({
       } catch (error) {
          set({
           isBookingLoaded:false,
-          error: error?.response?.error || error.error,
+          error: error?.response?.data?.error || "Couldn't load bookings",
         })
       }
   }

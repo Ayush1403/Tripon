@@ -51,7 +51,7 @@ export const authState =create((set,get)=>({
         } catch (error) {
             set({
                 isSigningUp: false,
-                error: error.response.data.error
+                error: error.response?.data?.error || "Couldn't create the account. Try again."
             })
             return false;
         }
@@ -62,16 +62,21 @@ export const authState =create((set,get)=>({
      login: async(data) => {
         set({isLoggingIn: true})
         try {
-            const res = await axiosAPI.post('/user/login',data)
+            await axiosAPI.post('/user/login',data)
+            // The login reply has no fullName or userType, so load the full user the session cookie now points to.
+            const me = await axiosAPI.get('/user/check')
             set({
                 isLoggingIn: false,
-                authUser: res.data.user
+                error: null,
+                authUser: me.data
             })
+            return true
         } catch (error) {
             set({
                 isSigningUp: false,
-                error: error.response.data.error
+                error: error.response?.data?.error || "Couldn't log in. Check your connection and try again."
             })
+            return false
         }
         finally{
             set({isLoggingIn: false})
@@ -81,15 +86,21 @@ export const authState =create((set,get)=>({
 verifyy:async(data)=>{
     set({isVerifying: true})
     try {
-        const res = await axiosAPI.post('/user/verify',data)
+        await axiosAPI.post('/user/verify',data)
+        // Verifying also signs the user in (the backend sets the session cookie).
+        let user = {...get().authUser, isVerified:true}
+        try {
+            user = (await axiosAPI.get('/user/check')).data
+        } catch { /* keep the partial user */ }
         set({
             isVerifying: false,
-            authUser: {...get().authUser, isVerified:true}
+            error: null,
+            authUser: user
         })
         return true
     } catch (error) {
         set({
-             error: error.response.data.error
+             error: error.response?.data?.error || "Couldn't verify the code. Try again."
         })
         return false
     }

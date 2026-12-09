@@ -1,136 +1,162 @@
 import React, { useState } from "react";
 import { itenaryState } from "../store/itenaryStore";
 import { useNavigate } from "react-router-dom";
-import Lottie from "lottie-react";
-import loadingAnimation from "../assets/loading.json";
+import { Button } from "./ui";
 
-const ItenaryCreation = ({ className }) => {
-  const { itenaryCreate, isItenaryCreating, error, setSelectedItenary } =
-    itenaryState();
+const getBudgetCategory = (budget) => {
+  const value = Number(budget);
+  if (!value) return "";
+  if (value < 10000) return "Low";
+  if (value <= 60000) return "Medium";
+  return "High";
+};
+
+// Backend expects "MM DD YYYY"
+const formatDate = (dateString) => {
+  if (!dateString) return "";
+  const d = new Date(dateString);
+  return `${String(d.getMonth() + 1).padStart(2, "0")} ${String(d.getDate()).padStart(2, "0")} ${d.getFullYear()}`;
+};
+
+const nights = (a, b) => {
+  if (!a || !b) return null;
+  const n = Math.round((new Date(b) - new Date(a)) / 86400000);
+  return n >= 0 ? n + 1 : null;
+};
+
+/** The paper ticket on the home board. Reports the typed destination so the board can flip to it. */
+const ItenaryCreation = ({ onDestinationChange }) => {
+  const { itenaryCreate, isItenaryCreating, error, setSelectedItenary } = itenaryState();
   const navigate = useNavigate();
-
-  const [formData, setFormData] = useState({
-    destination: "",
-    startDate: "",
-    endDate: "",
-    budget: "",
-    budgetCategory: "",
-  });
-
-  const formatDate = (dateString) => {
-    if (!dateString) return "";
-    const dateObj = new Date(dateString);
-    const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-    const day = String(dateObj.getDate()).padStart(2, "0");
-    const year = dateObj.getFullYear();
-    return `${month} ${day} ${year}`;
-  };
-
-  const getBudgetCategory = (budget) => {
-    const value = Number(budget);
-    if (value < 10000) return "Low";
-    else if (value >= 10000 && value <= 60000) return "Medium";
-    else return "High";
-  };
+  const [formData, setFormData] = useState({ destination: "", startDate: "", endDate: "", budget: "", budgetCategory: "" });
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const { name } = e.target;
+    const value = name === "budget" ? e.target.value.replace(/\D/g, "") : e.target.value;
     setFormData((prev) => ({
       ...prev,
       [name]: value,
       ...(name === "budget" && { budgetCategory: getBudgetCategory(value) }),
     }));
+    if (name === "destination") onDestinationChange?.(value);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    const payload = {
+    const created = await itenaryCreate({
       ...formData,
       startDate: formatDate(formData.startDate),
       endDate: formatDate(formData.endDate),
-    };
-
-    const createdItenary = await itenaryCreate(payload);
-
-    if (createdItenary) {
-      setSelectedItenary(createdItenary);
-
-      // Pass itinerary via navigate state only
-      navigate("/itenaryP", { 
-        state: { itenary: createdItenary },
-        replace: true 
-      });
+    });
+    if (created) {
+      setSelectedItenary(created);
+      navigate("/itenaryP", { state: { itenary: created }, replace: true });
     }
   };
 
+  const days = nights(formData.startDate, formData.endDate);
+  const today = new Date().toISOString().split("T")[0];
+
   return (
-    <div
-      className={`${className} w-fit h-fit font-rubik p-10 text-white bg-black/40 shadow-2xl backdrop-blur-sm drop-shadow-2xl rounded-4xl`}
-    >
+    <div className="ticket w-full" style={{ "--notch-bg": "var(--color-board)" }}>
+      <div className="flex items-center justify-between px-6 pt-5 pb-4">
+        <p className="label !text-ink">Trip request</p>
+        <p className="label">Single · Gemini</p>
+      </div>
+
       {isItenaryCreating ? (
-        <div className="flex flex-col items-center justify-center gap-4">
-          <Lottie
-            animationData={loadingAnimation}
-            loop={true}
-            className="w-60 h-60"
-          />
-          <p className="text-xl font-medium">✨ Good things take time ✨</p>
+        <div className="ticket__perf px-6 py-12" role="status" aria-live="polite">
+          <p className="display text-5xl">Planning</p>
+          <p className="mt-3 text-muted">
+            Working out each day for {formData.destination || "your trip"}, then finding photos for every stop. This can take a
+            little while, so keep this tab open.
+          </p>
+          <span className="dots mt-6 text-ink" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
         </div>
       ) : (
-        <>
-          <h1 className="uppercase font-light text-[3.2rem] md:text-[5rem] text-start ml-4 mb-6">
-            Plan <br /> With Us
-          </h1>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4 px-2">
+        <form onSubmit={handleSubmit} className="ticket__perf px-6 pt-6 pb-6 grid gap-2">
+          <div className="field">
+            <label htmlFor="destination" className="field__label">
+              To
+            </label>
             <input
-              type="text"
+              id="destination"
               name="destination"
-              onChange={handleChange}
               value={formData.destination}
-              placeholder="Destination"
-              className="capitalize outline-none bg-black/40 placeholder:text-gray-400 p-4 rounded-lg"
+              onChange={handleChange}
+              placeholder="Jaipur"
+              autoComplete="off"
+              className="field__input display !text-4xl !font-extrabold !normal-case tracking-normal"
               required
             />
-            <div className="flex gap-2">
+          </div>
+          <div className="grid grid-cols-2 gap-5 mt-4">
+            <div className="field">
+              <label htmlFor="startDate" className="field__label">
+                Leaving
+              </label>
+              <input id="startDate" type="date" name="startDate" min={today} value={formData.startDate} onChange={handleChange} className="field__input mono !text-base" required />
+            </div>
+            <div className="field">
+              <label htmlFor="endDate" className="field__label">
+                Back
+              </label>
               <input
-                type="date"
-                name="startDate"
-                onChange={handleChange}
-                value={formData.startDate}
-                className="outline-none bg-black/40 text-gray-400 p-4 uppercase rounded-lg"
-                required
-              />
-              <input
+                id="endDate"
                 type="date"
                 name="endDate"
-                onChange={handleChange}
+                min={formData.startDate || today}
                 value={formData.endDate}
-                className="outline-none uppercase bg-black/40 text-gray-400 p-4 rounded-lg"
+                onChange={handleChange}
+                className="field__input mono !text-base"
                 required
               />
             </div>
-            <input
-              type="text"
-              name="budget"
-              onChange={handleChange}
-              value={formData.budget}
-              placeholder="Budget"
-              className="capitalize date outline-none bg-black/40 placeholder:text-gray-400 p-4 rounded-lg"
-              required
-            />
+          </div>
+          <div className="field mt-4">
+            <label htmlFor="budget" className="field__label">
+              Budget for the whole trip
+            </label>
+            <div className="flex items-baseline gap-2 border-b-2 border-ink focus-within:border-signal">
+              <span className="mono text-lg">₹</span>
+              <input
+                id="budget"
+                name="budget"
+                inputMode="numeric"
+                value={formData.budget}
+                onChange={handleChange}
+                placeholder="25000"
+                className="field__input mono !border-0 !shadow-none"
+                required
+              />
+            </div>
+          </div>
 
-            <button
-              type="submit"
-              disabled={isItenaryCreating}
-              className="bg-white text-black font-semibold p-2 rounded"
-            >
-              Create Itinerary
-            </button>
+          <dl className="mt-5 grid grid-cols-2 gap-4">
+            <div>
+              <dt className="label">Days</dt>
+              <dd className="mono text-2xl">{days ? String(days).padStart(2, "0") : "--"}</dd>
+            </div>
+            <div>
+              <dt className="label">Budget class</dt>
+              <dd className="mono text-2xl">{formData.budgetCategory || "--"}</dd>
+            </div>
+          </dl>
 
-            {error && <p className="text-red-500">{error}</p>}
-          </form>
-        </>
+          {error && (
+            <p role="alert" className="text-stop text-sm mt-2">
+              {error}
+            </p>
+          )}
+
+          <Button type="submit" disabled={isItenaryCreating} block className="mt-4">
+            Print my itinerary
+          </Button>
+        </form>
       )}
     </div>
   );

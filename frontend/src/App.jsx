@@ -1,63 +1,100 @@
-import React from 'react'
-import { authState } from './store/authStore'
-import { useEffect } from 'react';
-import {Navigate, Route , Routes} from 'react-router-dom'
-import Home from './pages/Home';
-import Login from './pages/Login';
-import SignUp from './pages/SignUp';
-import NavBar from './components/NavBar';
-import BookingPage from './pages/BookingPage';
-import OtpVerification from './pages/OtpVerification';
-import ItenaryDetail from './pages/ItenaryDetail';
-import ItenaryPage from './pages/ItenaryPage';
-import SignUpOrganiser from './pages/SignUpOrganiser';
-import OrganiserDashboard from './pages/OrganiserDashboard';
-import BookingSuccessful from './pages/BookingSuccessful';
-import EventCreation from './pages/EventCreation';
-import EventPages from './pages/EventPages';
-import AllEvents from './pages/AllEvents';
-import UserBooking from './pages/UserBooking';
-import MyTrip from './pages/MyTrip';
-import UserEvents from './pages/UserEvents';
+import React, { useEffect } from "react";
+import { authState } from "./store/authStore";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import SignUp from "./pages/SignUp";
+import BookingPage from "./pages/BookingPage";
+import ItenaryDetail from "./pages/ItenaryDetail";
+import ItenaryPage from "./pages/ItenaryPage";
+import SignUpOrganiser from "./pages/SignUpOrganiser";
+import OrganiserDashboard from "./pages/OrganiserDashboard";
+import BookingSuccessful from "./pages/BookingSuccessful";
+import EventCreation from "./pages/EventCreation";
+import EventPages from "./pages/EventPages";
+import AllEvents from "./pages/AllEvents";
+import UserBooking from "./pages/UserBooking";
+import MyTrip from "./pages/MyTrip";
+import UserEvents from "./pages/UserEvents";
+import SplitFlap from "./components/SplitFlap";
+
+const titles = {
+  "/": "Plan a trip",
+  "/login": "Log in",
+  "/signup": "Sign up",
+  "/signupO": "Organiser sign up",
+  "/itenary": "Itinerary",
+  "/itenaryP": "Your new itinerary",
+  "/my-trips": "My trips",
+  "/user-events": "Events",
+  "/user-book": "My bookings",
+  "/book": "Book tickets",
+  "/booksuccess": "Booking confirmed",
+  "/all-events": "My events",
+  "/eventcreate": "New event",
+};
+
+const NotFound = () => (
+  <main id="main" className="on-board min-h-dvh bg-board text-paper grid place-items-center px-5">
+    <div className="text-center">
+      <SplitFlap word="CANCELLED" cells={9} className="justify-center [--flap-w:clamp(26px,8vw,72px)]" label="Status" />
+      <h1 className="display text-4xl md:text-6xl mt-10">This platform has no trains</h1>
+      <p className="text-[#cfcdc5] mt-4 mb-8">The page you asked for doesn't exist or has moved.</p>
+      <Link to="/" className="btn btn--signal">
+        Back to departures
+      </Link>
+    </div>
+  </main>
+);
 
 const App = () => {
+  const { authUser, isCheckingAuth, checkAuth } = authState();
+  const { pathname } = useLocation();
 
-  const {authUser , isCheckingAuth , checkAuth} = authState();
-
-  useEffect(()=>{
+  useEffect(() => {
     checkAuth();
-  },[checkAuth])
+  }, [checkAuth]);
 
-  if(isCheckingAuth){
-    return(
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-xl">Loading....</div>
+  useEffect(() => {
+    document.title = `${titles[pathname] || "TripOn"} · TripOn`;
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-dvh grid place-items-center bg-board">
+        <span className="label">Checking your ticket…</span>
       </div>
-    )
+    );
   }
 
+  const organiser = authUser?.userType === "Organiser";
+
   return (
-   <main className='w-full '>
-   <Routes>
-     <Route path='/' element={!authUser ?< Navigate to={'/login'}/>:authUser?.userType === "Organiser" ? <OrganiserDashboard /> : <Home />} />
-       <Route path='/login' element={!authUser ? <Login /> : <Navigate to={'/'}/>} />
-       <Route path='/signup' element={<SignUp/>}/>
-        <Route path='/itenary' element={!authUser ? <Login /> : <ItenaryDetail />} />
-          <Route path='/itenaryP' element={!authUser ? <Login /> : <ItenaryPage />} />
-          <Route path='/signupO' element={<SignUpOrganiser/>}/>
-          <Route path='/organiser' element={authUser?.userType==="Organiser"?<OrganiserDashboard />: <Home />} />
-          <Route path="/book" element={!authUser ? <Login />:<BookingPage />} />
-          <Route path="/booksuccess" element={!authUser ? <Login />:<BookingSuccessful />} />
-          <Route path="/eventcreate" element={!authUser ? <Navigate to={"/login"} />:authUser?.userType === "Organiser" ? <EventCreation/> : <Home />}   />
-          <Route path="/eventshow/:eventId" element={!authUser ? <Navigate to={"/login"} />:authUser?.userType === "Organiser" ? <EventPages/> : <Home />}   />
-          <Route path="/all-events" element={!authUser ? <Navigate to={"/login"} />:authUser?.userType === "Organiser" ? <AllEvents/> : <Home />}   />
-          <Route path='user-book' element={!authUser ? <Login /> : <UserBooking /> } />
-          <Route path='my-trips' element={!authUser ? <Login /> : <MyTrip /> } />
-          <Route path='user-events' element={!authUser ? <Login /> : <UserEvents /> } />
+    <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <Routes>
+        <Route path="/" element={!authUser ? <Navigate to="/login" /> : organiser ? <OrganiserDashboard /> : <Home />} />
+        <Route path="/login" element={!authUser ? <Login /> : <Navigate to="/" />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/signupO" element={<SignUpOrganiser />} />
+        <Route path="/itenary" element={!authUser ? <Login /> : <ItenaryDetail />} />
+        <Route path="/itenaryP" element={!authUser ? <Login /> : <ItenaryPage />} />
+        <Route path="/organiser" element={organiser ? <OrganiserDashboard /> : <Home />} />
+        <Route path="/book" element={!authUser ? <Login /> : <BookingPage />} />
+        <Route path="/booksuccess" element={!authUser ? <Login /> : <BookingSuccessful />} />
+        <Route path="/eventcreate" element={!authUser ? <Navigate to="/login" /> : organiser ? <EventCreation /> : <Home />} />
+        <Route path="/eventshow/:eventId" element={!authUser ? <Navigate to="/login" /> : organiser ? <EventPages /> : <Home />} />
+        <Route path="/all-events" element={!authUser ? <Navigate to="/login" /> : organiser ? <AllEvents /> : <Home />} />
+        <Route path="/user-book" element={!authUser ? <Login /> : <UserBooking />} />
+        <Route path="/my-trips" element={!authUser ? <Login /> : <MyTrip />} />
+        <Route path="/user-events" element={!authUser ? <Login /> : <UserEvents />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
+  );
+};
 
-   </Routes>
-   </main>
-  )
-}
-
-export default App
+export default App;
