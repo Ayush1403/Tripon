@@ -178,7 +178,7 @@ const ItineraryView = ({ days = [], destination, startDate, endDate, cover, even
                           <span className="mono text-sm shrink-0">DAY {String(di + 1).padStart(2, "0")}</span>
                           <span className="display text-4xl md:text-5xl truncate">{d.city || title}</span>
                         </span>
-                        <span className="mono text-sm shrink-0">{d.places?.length || 0} stops</span>
+                        <span className="mono text-sm shrink-0">{d.places?.length || 0} {d.places?.length === 1 ? "stop" : "stops"}</span>
                       </button>
                     </h2>
                     {isOpen && (

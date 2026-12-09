@@ -55,7 +55,7 @@ const BookingTicket = ({ booking, notch = "var(--color-ground)" }) => {
         </div>
         <div>
           <dt className="label">Method</dt>
-          <dd className="mt-1 capitalize">{booking.paymentMethod || "--"}</dd>
+          <dd className="mt-1 capitalize">{booking.paymentMethod === "upi" ? "UPI" : booking.paymentMethod || "--"}</dd>
         </div>
         <div className="col-span-2">
           <dt className="label">Transaction</dt>
